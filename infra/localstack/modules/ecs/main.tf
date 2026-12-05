@@ -13,8 +13,9 @@ resource "aws_ecs_task_definition" "backend" {
   network_mode             = "awsvpc"
   cpu                      = var.backend_cpu
   memory                   = var.backend_memory
-  execution_role_arn       = aws_iam_role.ecs_execution.arn
-  task_role_arn            = aws_iam_role.ecs_task.arn
+  execution_role_arn       = var.ecs_execution_role_arn
+  task_role_arn            = var.ecs_task_role_arn
+
 
   container_definitions = jsonencode([
     {
@@ -36,11 +37,11 @@ resource "aws_ecs_task_definition" "backend" {
       # Secrets — resolved by ECS from Secrets Manager at task start, never
       # written into the image or into plain environment variables above.
       secrets = [
-        { name = "DATABASE_URL", valueFrom = aws_secretsmanager_secret.database_url.arn },
-        { name = "JWT_SECRET", valueFrom = aws_secretsmanager_secret.jwt_secret.arn },
-        { name = "PAYSTACK_SECRET_KEY", valueFrom = aws_secretsmanager_secret.paystack_secret_key.arn },
-        { name = "PAYSTACK_WEBHOOK_SECRET", valueFrom = aws_secretsmanager_secret.paystack_webhook_secret.arn },
-        { name = "FIREBASE_PRIVATE_KEY", valueFrom = aws_secretsmanager_secret.firebase_private_key.arn },
+        { name = "DATABASE_URL", valueFrom = var.database_url_secret_arn },
+        { name = "JWT_SECRET", valueFrom = var.jwt_secret_arn },
+        { name = "PAYSTACK_SECRET_KEY", valueFrom = var.paystack_secret_key_arn },
+        { name = "PAYSTACK_WEBHOOK_SECRET", valueFrom = var.paystack_webhook_secret_arn },
+        { name = "FIREBASE_PRIVATE_KEY", valueFrom = var.firebase_private_key_arn },
       ]
       logConfiguration = {
         logDriver = "awslogs"
@@ -62,16 +63,16 @@ resource "aws_ecs_service" "backend" {
   launch_type     = "FARGATE"
 
   network_configuration {
-    subnets          = aws_subnet.private[*].id
-    security_groups  = [aws_security_group.backend.id]
+    subnets          = var.private_subnet_ids
+    security_groups  = var.security_group_backend_ids
     assign_public_ip = false
   }
 
   load_balancer {
-    target_group_arn = aws_lb_target_group.backend.arn
+    target_group_arn = var.alb_target_group_arn
     container_name   = "backend"
     container_port   = var.backend_container_port
   }
 
-  depends_on = [aws_lb_listener.http]
+  depends_on = [var.alb_listener_arn]
 }
