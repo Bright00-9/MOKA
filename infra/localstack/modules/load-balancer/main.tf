@@ -13,7 +13,7 @@ resource "aws_lb_target_group" "backend" {
   port        = var.backend_container_port
   protocol    = "HTTP"
   vpc_id      = var.vpc_id
-  target_type = "ip" # required for awsvpc network mode (Fargate)
+  target_type = "ip" 
 
   health_check {
     path                = "/health"
@@ -27,6 +27,7 @@ resource "aws_lb_target_group" "backend" {
   tags = { Name = "${var.project_name}-tg" }
 }
 
+
 resource "aws_lb_listener" "http" {
   load_balancer_arn = aws_lb.backend.arn
   port              = 80
@@ -38,6 +39,6 @@ resource "aws_lb_listener" "http" {
   }
 }
 
-# NOTE: no HTTPS listener here — LocalStack's ACM/certificate emulation isn't
-# worth fighting for local iteration. The real-AWS build terminates TLS at the
-# ALB with an ACM certificate + Route 53 record; add that when you get there.
+# no HTTPS listener, just for terraform       
+# I will add HTTPS listener with ACM certificate and Route 53 record later when I get to 
+# deploying to AWS, and redirecting HTTP to HTTPS. For now, this is just for localstack testing.

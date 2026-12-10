@@ -34,8 +34,7 @@ resource "aws_ecs_task_definition" "backend" {
         { name = "FIREBASE_CLIENT_EMAIL", value = var.firebase_client_email },
         { name = "PLATFORM_CALLBACK_URL", value = var.platform_callback_url },
       ]
-      # Secrets — resolved by ECS from Secrets Manager at task start, never
-      # written into the image or into plain environment variables above.
+      # Secrets — resolved by ECS from Secrets Manager at task start
       secrets = [
         { name = "DATABASE_URL", valueFrom = var.database_url_secret_arn },
         { name = "JWT_SECRET", valueFrom = var.jwt_secret_arn },

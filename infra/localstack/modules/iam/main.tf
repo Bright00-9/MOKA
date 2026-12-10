@@ -22,11 +22,11 @@ data "aws_iam_policy_document" "ecs_execution_secrets" {
   statement {
     actions = ["secretsmanager:GetSecretValue"]
     resources = [
-      aws_secretsmanager_secret.database_url.arn,
-      aws_secretsmanager_secret.jwt_secret.arn,
-      aws_secretsmanager_secret.paystack_secret_key.arn,
-      aws_secretsmanager_secret.paystack_webhook_secret.arn,
-      aws_secretsmanager_secret.firebase_private_key.arn,
+      var.database_url_arn,
+      var.jwt_secret_arn,
+      var.paystack_secret_key_arn,
+      var.paystack_webhook_secret_arn,
+      var.firebase_private_key_arn,
     ]
   }
 }
