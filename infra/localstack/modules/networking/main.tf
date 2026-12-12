@@ -16,7 +16,7 @@ resource "aws_internet_gateway" "main" {
   tags   = { Name = "${var.project_name}-${var.environment}-igw" }
 }
 
-# Public subnets — hold the ALB. 
+# Public subnets — hold the ALB and the NAT Gateway. 
 resource "aws_subnet" "public" {
   count                   = var.az_count
   vpc_id                  = aws_vpc.main.id
@@ -27,7 +27,7 @@ resource "aws_subnet" "public" {
   tags = { Name = "${var.project_name}-${var.environment}-public-${count.index}" }
 }
 
-# Private subnets — hold Fargate tasks 
+# Private subnets — hold Fargate (ECS) tasks 
 resource "aws_subnet" "private" {
   count             = var.az_count
   vpc_id            = aws_vpc.main.id

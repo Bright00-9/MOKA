@@ -37,7 +37,7 @@ variable "db_name" {
 
 variable "db_username" {
   type    = string
-  default = "moka"
+  sensitive = true
 }
 
 variable "db_password" {

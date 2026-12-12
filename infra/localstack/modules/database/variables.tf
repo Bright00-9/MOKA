@@ -1,7 +1,6 @@
 variable "project_name" {
   description = "Short name used as a prefix for all resources"
   type        = string
-  default     = "moka"
 }
 
 variable "isolated_subnet_ids" {
@@ -10,9 +9,9 @@ variable "isolated_subnet_ids" {
   default     = []
 }
 
-variable "security_group_rds_id" {
-  description = "The ID of the RDS ingress rule for the created security group."
-  type        = string
+variable "security_group_rds_ids" {
+  description = "The IDs of the RDS ingress rules for the created security group."
+  type        = list(string)
 }
 
 variable "db_name" {
@@ -22,7 +21,7 @@ variable "db_name" {
 
 variable "db_username" {
   type    = string
-  default = "moka"
+  sensitive = true
 }
 
 variable "db_password" {
